@@ -1,6 +1,6 @@
 # Trustora route ledger
 
-The site is a static Astro 7.2.0 build with trailing-slash URLs. Route counts are verified against the production output; the current regression gate expects 96 HTML routes including the 404 route and 95 indexable routes, plus `robots.txt` and `sitemap.xml`. Update the gate and this ledger together when a route is intentionally added or removed.
+The site is a static Astro 7 build with trailing-slash URLs. Route counts are verified against the production output; the current regression gate expects 96 HTML routes including the 404 route and 95 indexable routes, plus `robots.txt` and `sitemap.xml`. Update the gate and this ledger together when a route is intentionally added or removed.
 
 ## Route families
 
