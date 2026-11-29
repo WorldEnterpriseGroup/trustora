@@ -27,11 +27,12 @@ cache:
     - .pnpm-store
 
 before_script:
-  # Node 25+ images no longer bundle corepack; install it explicitly (same version on every image).
-  - npm install --global --no-audit --no-fund corepack@0.36.0
+  # Node 25+ images no longer bundle corepack; install it explicitly (same version on every image),
+  # under a project-local prefix because CI jobs run as a non-root user.
   - mkdir -p "$CI_PROJECT_DIR/.corepack/bin"
+  - npm install --global --prefix "$CI_PROJECT_DIR/.corepack/npm" --no-audit --no-fund corepack@0.36.0
+  - export PATH="$CI_PROJECT_DIR/.corepack/bin:$CI_PROJECT_DIR/.corepack/npm/bin:$PATH"
   - corepack enable --install-directory "$CI_PROJECT_DIR/.corepack/bin"
-  - export PATH="$CI_PROJECT_DIR/.corepack/bin:$PATH"
   - corepack prepare pnpm@12.23.0 --activate
   - pnpm install --frozen-lockfile
 
