@@ -3,10 +3,21 @@ image: node:22-bookworm-slim
 # deploy-azure-function: certificate service principal (Website Contributor on the one Function App),
 # credentials only from the scoped runner's mounted Secret, never from CI variables
 # (WorldEnterpriseGroup/trustora#3, FocusApiary/infrastructure!1260, launch-sequence jobs/deploy-azure-function.yml).
+#
+# Both includes load only on default-branch pipelines, the only place deploy-function can run. Other
+# branches and merge request pipelines never fetch the private DroidOpsInc/launch-sequence project, so
+# their pipeline starts even when the pushing account cannot read it, and they still run the local
+# verify, package-function and build jobs (WorldEnterpriseGroup/trustora-pm#22). The deploy-function job
+# lives in ci/deploy-function.yml because its `extends` needs the template present wherever it is defined.
 include:
   - project: DroidOpsInc/launch-sequence
     ref: main
     file: /jobs/deploy-azure-function.yml
+    rules:
+      - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  - local: ci/deploy-function.yml
+    rules:
+      - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 
 stages:
   - verify
@@ -63,35 +74,6 @@ package-function:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-
-# Publishes the Function to Azure. Runs on the scoped `azure-deploy` runner, which mounts the
-# ESO-delivered certificate Secret at /var/run/azure-deploy (client-id, tenant-id, sp.pem); there is no
-# credential in any GitLab CI variable and the template refuses to run if one is set.
-# AZURE_FUNCTION_DEPLOY_ENABLED is a switch, not a credential: leave it unset until the Admiral has applied
-# FocusApiary/infrastructure!1260 and the scoped runner plus ExternalSecret exist (infra README).
-deploy-function:
-  extends: .deploy:azure-function
-  stage: deploy-function
-  before_script: []
-  cache: []
-  needs:
-    - job: verify
-      artifacts: false
-    - job: package-function
-      artifacts: true
-  variables:
-    # The template pulls ${IMAGE_REGISTRY}/mcr-proxy/azure-cli; unset it resolves to "/mcr-proxy/..." (job 1878683).
-    IMAGE_REGISTRY: "harbor.focuscell.org"
-    AZURE_FUNCTION_APP: fn-trustora-careers-sy4lxie35bmuy
-    AZURE_FUNCTION_RESOURCE_GROUP: rg-trustora-careers
-    AZURE_FUNCTION_SUBSCRIPTION_ID: a12e3532-251b-4a98-af6c-44ccec9077ba
-    AZURE_FUNCTION_ZIP: careers-function.zip
-    AZURE_FUNCTION_HEALTH_URL: https://careers-api.trustora.net/api/careers-health
-  environment:
-    name: careers-intake-function
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true" && $AZURE_FUNCTION_DEPLOY_ENABLED == "true"'
-    - when: never
 
 live-intake-smoke:
   stage: live-smoke
