@@ -49,8 +49,8 @@ verify:
 # Company documents (docs/company) are confidential and must never reach the default branch:
 # sync-github pushes the whole default-branch tree to the public GitHub mirror, and pages
 # publishes the site. Both jobs need this guard, so a company document fails the pipeline
-# before anything is published (WorldEnterpriseGroup/trustora-pm#23). Runs in every pipeline,
-# so an MR that adds one is red before it can merge. Case-insensitive: a "Docs/Company"
+# before anything is published (WorldEnterpriseGroup/trustora-pm#23). Runs in branch and
+# merge request pipelines, so an MR that adds one is red before it can merge. Case-insensitive: a "Docs/Company"
 # variant would be published just the same.
 company-docs-guard:
   stage: verify
@@ -66,6 +66,9 @@ company-docs-guard:
         exit 1
       fi
       echo "No docs/company on this tree."
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
 
 package-function:
   stage: verify
