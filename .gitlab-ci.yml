@@ -46,6 +46,27 @@ verify:
     - pnpm exec playwright install chromium
     - pnpm run qa:browser
 
+# Company documents (docs/company) are confidential and must never reach the default branch:
+# sync-github pushes the whole default-branch tree to the public GitHub mirror, and pages
+# publishes the site. Both jobs need this guard, so a company document fails the pipeline
+# before anything is published (WorldEnterpriseGroup/trustora-pm#23). Runs in every pipeline,
+# so an MR that adds one is red before it can merge. Case-insensitive: a "Docs/Company"
+# variant would be published just the same.
+company-docs-guard:
+  stage: verify
+  needs: []
+  before_script: []
+  cache: []
+  script:
+    - |
+      found="$(find . -path ./.git -prune -o -ipath './docs/company' -print -o -ipath './docs/company/*' -print)"
+      if [ -n "$found" ]; then
+        echo "Company documents must never be on the default branch (public mirror). Remove:"
+        printf '%s\n' "$found"
+        exit 1
+      fi
+      echo "No docs/company on this tree."
+
 package-function:
   stage: verify
   image: mcr.microsoft.com/playwright:v1.62.1-noble
@@ -120,6 +141,8 @@ build:
 pages:
   stage: deploy
   needs:
+    - job: company-docs-guard
+      artifacts: false
     - job: build
       artifacts: true
     - job: live-intake-smoke
@@ -152,6 +175,8 @@ sync-github:
     entrypoint: ['']
   before_script: []
   needs:
+    - job: company-docs-guard
+      artifacts: false
     - job: pages
       artifacts: false
   script:
