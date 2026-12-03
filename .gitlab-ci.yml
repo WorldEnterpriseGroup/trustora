@@ -47,16 +47,22 @@ verify:
     - pnpm run qa:browser
 
 # Company documents (docs/company) are confidential and must never reach the default branch:
-# sync-github pushes the whole default-branch tree to the public GitHub mirror, and pages
-# publishes the site. Both jobs need this guard, so a company document fails the pipeline
-# before anything is published (WorldEnterpriseGroup/trustora-pm#23). Runs in branch and
-# merge request pipelines, so an MR that adds one is red before it can merge. Case-insensitive: a "Docs/Company"
-# variant would be published just the same.
+# sync-github pushes the default branch with its whole commit history to the public GitHub
+# mirror, and pages publishes the site. Both jobs need this guard, so a company document fails
+# the pipeline before anything is published (WorldEnterpriseGroup/trustora-pm#23). Two checks:
+#   1. the checked-out tree has no docs/company path;
+#   2. no commit reachable from HEAD has ever touched a docs/company path, because a file added
+#      and later deleted is still in the history that sync-github pushes.
+# The history check needs the full clone (GIT_DEPTH 0) and fails closed on a shallow one.
+# Runs in branch and merge request pipelines, so an MR that adds one is red before it can merge.
+# Case-insensitive: a "Docs/Company" variant would be published just the same.
 company-docs-guard:
   stage: verify
   needs: []
   before_script: []
   cache: []
+  variables:
+    GIT_DEPTH: "0"
   script:
     - |
       found="$(find . -path ./.git -prune -o -ipath './docs/company' -print -o -ipath './docs/company/*' -print)"
@@ -66,6 +72,20 @@ company-docs-guard:
         exit 1
       fi
       echo "No docs/company on this tree."
+    - |
+      if [ "$(git rev-parse --is-shallow-repository)" != "false" ]; then
+        echo "Shallow clone: cannot prove the history has no docs/company. GIT_DEPTH must be 0."
+        exit 1
+      fi
+      # --no-renames lists both sides of a rename; paths with special characters come quoted.
+      touched="$(git log --format= --name-only --no-renames HEAD)"
+      history="$(printf '%s\n' "$touched" | grep -iE '^"?docs/company(/|"?$)' | sort -u || true)"
+      if [ -n "$history" ]; then
+        echo "Company documents are in the commit history of HEAD; sync-github would publish them. Rewrite the branch without:"
+        printf '%s\n' "$history"
+        exit 1
+      fi
+      echo "No docs/company in the history of HEAD ($(git rev-list --count HEAD) commits checked)."
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH'
