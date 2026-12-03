@@ -58,6 +58,10 @@ verify:
 # Case-insensitive: a "Docs/Company" variant would be published just the same.
 company-docs-guard:
   stage: verify
+  # The default node:22-bookworm-slim image has no git; this one does and is already used here.
+  image:
+    name: mcr.microsoft.com/playwright:v1.62.1-noble
+    entrypoint: ['']
   needs: []
   before_script: []
   cache: []
@@ -73,6 +77,10 @@ company-docs-guard:
       fi
       echo "No docs/company on this tree."
     - |
+      if ! command -v git >/dev/null 2>&1; then
+        echo "git is not in the job image: cannot check the history for docs/company."
+        exit 1
+      fi
       if [ "$(git rev-parse --is-shallow-repository)" != "false" ]; then
         echo "Shallow clone: cannot prove the history has no docs/company. GIT_DEPTH must be 0."
         exit 1
