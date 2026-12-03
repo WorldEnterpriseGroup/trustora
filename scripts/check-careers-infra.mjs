@@ -20,13 +20,20 @@ console.log(`Careers infra entity set verified: ${expected}`);
 
 // Gate: the CI deploy adopts the launch-sequence certificate template and never carries a credential
 // (WorldEnterpriseGroup/trustora#3). Only the switch AZURE_FUNCTION_DEPLOY_ENABLED and non-secret ids appear.
+// The job lives in ci/deploy-function.yml, included from .gitlab-ci.yml together with the template on
+// default-branch pipelines only (WorldEnterpriseGroup/trustora-pm#22).
 const ci = read('.gitlab-ci.yml');
-const deploy = /^deploy-function:\n((?:[ \t].*\n|\n)+)/m.exec(ci);
-assert.ok(deploy, '.gitlab-ci.yml must define deploy-function');
+const deployFile = 'ci/deploy-function.yml';
+const deployCi = read(deployFile);
+assert.match(ci, new RegExp(`- local: ${deployFile.replace('.', '\\.')}\\n`), `.gitlab-ci.yml must include ${deployFile}`);
+const deploy = /^deploy-function:\n((?:[ \t].*\n|\n)+)/m.exec(deployCi);
+assert.ok(deploy, `${deployFile} must define deploy-function`);
 assert.match(deploy[1], /extends: \.deploy:azure-function/, 'deploy-function must extend .deploy:azure-function');
 assert.match(ci, /file: \/jobs\/deploy-azure-function\.yml/, 'CI must include the launch-sequence deploy-azure-function template');
-for (const forbidden of ['AZURE_CLIENT_SECRET', 'AZURE_PASSWORD', 'AZURE_CLIENT_CERTIFICATE_PASSWORD', 'federated-token', 'id_tokens']) {
-  assert.ok(!ci.includes(forbidden), `.gitlab-ci.yml must not mention ${forbidden}: credentials come only from the runner-mounted secret`);
+for (const [name, text] of [['.gitlab-ci.yml', ci], [deployFile, deployCi]]) {
+  for (const forbidden of ['AZURE_CLIENT_SECRET', 'AZURE_PASSWORD', 'AZURE_CLIENT_CERTIFICATE_PASSWORD', 'federated-token', 'id_tokens']) {
+    assert.ok(!text.includes(forbidden), `${name} must not mention ${forbidden}: credentials come only from the runner-mounted secret`);
+  }
 }
 assert.match(deploy[1], /\$CI_COMMIT_REF_PROTECTED == "true"/, 'deploy-function must be limited to protected refs');
 const app = /AZURE_FUNCTION_APP: (\S+)/.exec(deploy[1]);
