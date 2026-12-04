@@ -1,5 +1,5 @@
 # Included from .gitlab-ci.yml on default-branch pipelines only, together with the launch-sequence
-# template that provides .deploy:azure-function (WorldEnterpriseGroup/trustora-pm#22).
+# template that provides .deploy:azure-function.
 
 # Publishes the Function to Azure. Runs on the scoped `azure-deploy` runner, which mounts the
 # ESO-delivered certificate Secret at /var/run/azure-deploy (client-id, tenant-id, sp.pem); there is no

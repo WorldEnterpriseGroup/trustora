@@ -21,7 +21,7 @@ console.log(`Careers infra entity set verified: ${expected}`);
 // Gate: the CI deploy adopts the launch-sequence certificate template and never carries a credential
 // (WorldEnterpriseGroup/trustora#3). Only the switch AZURE_FUNCTION_DEPLOY_ENABLED and non-secret ids appear.
 // The job lives in ci/deploy-function.yml, included from .gitlab-ci.yml together with the template on
-// default-branch pipelines only (WorldEnterpriseGroup/trustora-pm#22).
+// default-branch pipelines only.
 const ci = read('.gitlab-ci.yml');
 const deployFile = 'ci/deploy-function.yml';
 const deployCi = read(deployFile);

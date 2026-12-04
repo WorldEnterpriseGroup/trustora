@@ -7,7 +7,7 @@ image: node:22-bookworm-slim
 # Both includes load only on default-branch pipelines, the only place deploy-function can run. Other
 # branches and merge request pipelines never fetch the private DroidOpsInc/launch-sequence project, so
 # their pipeline starts even when the pushing account cannot read it, and they still run the local
-# verify, package-function and build jobs (WorldEnterpriseGroup/trustora-pm#22). The deploy-function job
+# verify, package-function and build jobs. The deploy-function job
 # lives in ci/deploy-function.yml because its `extends` needs the template present wherever it is defined.
 include:
   - project: DroidOpsInc/launch-sequence
