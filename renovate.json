@@ -1,0 +1,86 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "local>FocusApiary/dot-github:renovate-default"
+  ],
+  "automerge": false,
+  "lockFileMaintenance": {
+    "automerge": false
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "pnpm activated through corepack in the GitLab CI before_script (`corepack prepare pnpm@X --activate`).",
+      "managerFilePatterns": [
+        "/(^|/)\\.gitlab-ci\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "corepack prepare (?<depName>pnpm)@(?<currentValue>[^\\s]+)"
+      ],
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "corepack itself, installed in the GitLab CI before_script because Node 25+ images no longer bundle it (`npm install --global ... corepack@X`).",
+      "managerFilePatterns": [
+        "/(^|/)\\.gitlab-ci\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "npm install --global [^\\n]*?(?<depName>corepack)@(?<currentValue>[^\\s]+)"
+      ],
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "pnpm version passed to pnpm/action-setup in the GitHub Pages workflow (the github-actions manager tracks the action, not its `version` input).",
+      "managerFilePatterns": [
+        "/(^|/)\\.github/workflows/[^/]+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "uses: pnpm/action-setup@[^\\n]+\\n[ \\t]+with:\\n[ \\t]+version: (?<currentValue>[^\\s]+)"
+      ],
+      "depNameTemplate": "pnpm",
+      "datasourceTemplate": "npm"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Keep the playwright npm package and the mcr.microsoft.com/playwright CI image in lockstep: the browsers in the image must match the library version.",
+      "matchPackageNames": [
+        "playwright",
+        "mcr.microsoft.com/playwright"
+      ],
+      "groupName": "playwright"
+    },
+    {
+      "description": "Move pnpm in GitLab CI (corepack) and the GitHub Pages workflow together, so both pipelines install the lockfile with the same pnpm.",
+      "matchPackageNames": [
+        "pnpm"
+      ],
+      "groupName": "pnpm"
+    },
+    {
+      "description": "TypeScript 7 (the native port) ships no JavaScript compiler API (its package exports only lib/version.cjs), and @astrojs/check 0.9.12 declares peer typescript ^5.0.0 || ^6.0.0, so `pnpm run check` cannot run on it. Stay on 6.x until @astrojs/check supports TypeScript 7 (Overview#24, infrastructure#1169). Revisit by 2027-02-28.",
+      "matchPackageNames": [
+        "typescript"
+      ],
+      "allowedVersions": "<7"
+    },
+    {
+      "description": "gh-pages is the public live site: a person merges every change here (Overview#24, infrastructure#1169); Renovate opens the MRs, never merges.",
+      "matchUpdateTypes": [
+        "major",
+        "minor",
+        "patch",
+        "pin",
+        "pinDigest",
+        "digest",
+        "lockFileMaintenance",
+        "rollback",
+        "bump",
+        "replacement"
+      ],
+      "automerge": false
+    }
+  ]
+}

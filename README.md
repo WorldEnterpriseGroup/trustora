@@ -6,7 +6,7 @@ The site is a static, multipage build whose canonical source is published throug
 
 ## Stack
 
-- Astro 7.2.0 with static output and trailing-slash routes
+- Astro 7 with static output and trailing-slash routes
 - TypeScript for data and content helpers
 - Astro content collections for editorial articles
 - Sharp-backed AVIF image processing

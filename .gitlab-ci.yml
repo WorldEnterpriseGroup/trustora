@@ -1,4 +1,4 @@
-image: node:22-bookworm-slim
+image: node:26-bookworm-slim
 
 # deploy-azure-function: certificate service principal (Website Contributor on the one Function App),
 # credentials only from the scoped runner's mounted Secret, never from CI variables
@@ -27,15 +27,18 @@ cache:
     - .pnpm-store
 
 before_script:
+  # Node 25+ images no longer bundle corepack; install it explicitly (same version on every image),
+  # under a project-local prefix because CI jobs run as a non-root user.
   - mkdir -p "$CI_PROJECT_DIR/.corepack/bin"
+  - npm install --global --prefix "$CI_PROJECT_DIR/.corepack/npm" --no-audit --no-fund corepack@0.36.0
+  - export PATH="$CI_PROJECT_DIR/.corepack/bin:$CI_PROJECT_DIR/.corepack/npm/bin:$PATH"
   - corepack enable --install-directory "$CI_PROJECT_DIR/.corepack/bin"
-  - export PATH="$CI_PROJECT_DIR/.corepack/bin:$PATH"
-  - corepack prepare pnpm@11.21.0 --activate
+  - corepack prepare pnpm@12.23.0 --activate
   - pnpm install --frozen-lockfile
 
 verify:
   stage: verify
-  image: mcr.microsoft.com/playwright:v1.62.1-noble
+  image: mcr.microsoft.com/playwright:v1.65.1-noble
   script:
     - test -n "$PUBLIC_CAREERS_API_URL"
     - test -n "$PUBLIC_TRUSTORA_INTAKE_API_URL"
@@ -48,7 +51,7 @@ verify:
 
 package-function:
   stage: verify
-  image: mcr.microsoft.com/playwright:v1.62.1-noble
+  image: mcr.microsoft.com/playwright:v1.65.1-noble
   needs: []
   # Same packaging the hand publish used (Node >= 24, production node_modules only); the script
   # falls back to python3's zipfile when the image has no `zip`. The global before_script
@@ -148,7 +151,7 @@ pages:
 sync-github:
   stage: sync
   image:
-    name: mcr.microsoft.com/playwright:v1.62.1-noble
+    name: mcr.microsoft.com/playwright:v1.65.1-noble
     entrypoint: ['']
   before_script: []
   needs:
