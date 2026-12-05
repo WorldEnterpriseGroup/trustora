@@ -1,0 +1,31 @@
+# Included from .gitlab-ci.yml on default-branch pipelines only, together with the launch-sequence
+# template that provides .deploy:azure-function.
+
+# Publishes the Function to Azure. Runs on the scoped `azure-deploy` runner, which mounts the
+# ESO-delivered certificate Secret at /var/run/azure-deploy (client-id, tenant-id, sp.pem); there is no
+# credential in any GitLab CI variable and the template refuses to run if one is set.
+# AZURE_FUNCTION_DEPLOY_ENABLED is a switch, not a credential: leave it unset until the Admiral has applied
+# FocusApiary/infrastructure!1260 and the scoped runner plus ExternalSecret exist (infra README).
+deploy-function:
+  extends: .deploy:azure-function
+  stage: deploy-function
+  before_script: []
+  cache: []
+  needs:
+    - job: verify
+      artifacts: false
+    - job: package-function
+      artifacts: true
+  variables:
+    # The template pulls ${IMAGE_REGISTRY}/mcr-proxy/azure-cli; unset it resolves to "/mcr-proxy/..." (job 1878683).
+    IMAGE_REGISTRY: "harbor.focuscell.org"
+    AZURE_FUNCTION_APP: fn-trustora-careers-sy4lxie35bmuy
+    AZURE_FUNCTION_RESOURCE_GROUP: rg-trustora-careers
+    AZURE_FUNCTION_SUBSCRIPTION_ID: a12e3532-251b-4a98-af6c-44ccec9077ba
+    AZURE_FUNCTION_ZIP: careers-function.zip
+    AZURE_FUNCTION_HEALTH_URL: https://careers-api.trustora.net/api/careers-health
+  environment:
+    name: careers-intake-function
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true" && $AZURE_FUNCTION_DEPLOY_ENABLED == "true"'
+    - when: never

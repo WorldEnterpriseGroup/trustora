@@ -48,7 +48,7 @@ Do not share the public Function URL in the website until Front Door and the CRM
 
 ## CI deployment
 
-`deploy-function` in `.gitlab-ci.yml` publishes the Function from the default branch with the launch-sequence `deploy-azure-function` template (`scripts/package-careers-function.sh` builds the zip in `package-function`; `live-intake-smoke` runs after it). Tracking: WorldEnterpriseGroup/trustora#3.
+`deploy-function` in `ci/deploy-function.yml` (included from `.gitlab-ci.yml` on the default branch) publishes the Function from the default branch with the launch-sequence `deploy-azure-function` template (`scripts/package-careers-function.sh` builds the zip in `package-function`; `live-intake-smoke` runs after it). Tracking: WorldEnterpriseGroup/trustora#3.
 
 - **Identity:** certificate service principal `sp-trustora-careers-deploy` with `Website Contributor` on `fn-trustora-careers-sy4lxie35bmuy` only (FocusApiary/infrastructure `terraform/environments/trustora-deploy-identity`, Draft !1260, applied by the Admiral). Certificate in Key Vault `omlab-secrets` (`trustora-careers-deploy-cert`), 90-day rotation job in the infrastructure repo. No federated credential (the GitLab host stays Ziti-only) and no secret in GitLab CI variables.
 - **Delivery:** External Secrets Operator mounts the certificate into the job pod of the scoped in-cluster runner (tag `azure-deploy`) at `/var/run/azure-deploy` (`client-id`, `tenant-id`, `sp.pem`). The template refuses to run if `AZURE_CLIENT_SECRET`, `AZURE_PASSWORD` or `AZURE_CLIENT_CERTIFICATE_PASSWORD` is set as a CI variable.
