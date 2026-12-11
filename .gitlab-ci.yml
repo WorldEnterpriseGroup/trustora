@@ -44,7 +44,7 @@ before_script:
   - npm install --global --prefix "$CI_PROJECT_DIR/.corepack/npm" --no-audit --no-fund corepack@0.36.0
   - export PATH="$CI_PROJECT_DIR/.corepack/bin:$CI_PROJECT_DIR/.corepack/npm/bin:$PATH"
   - corepack enable --install-directory "$CI_PROJECT_DIR/.corepack/bin"
-  - corepack prepare pnpm@12.23.0 --activate
+  - corepack prepare pnpm@12.28.0 --activate
   - pnpm install --frozen-lockfile
 
 verify:
