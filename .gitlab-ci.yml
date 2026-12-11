@@ -49,7 +49,7 @@ before_script:
 
 verify:
   stage: verify
-  image: mcr.microsoft.com/playwright:v1.65.1-noble
+  image: mcr.microsoft.com/playwright:v1.66.0-noble
   script:
     - test -n "$PUBLIC_CAREERS_API_URL"
     - test -n "$PUBLIC_TRUSTORA_INTAKE_API_URL"
@@ -74,7 +74,7 @@ company-docs-guard:
   stage: verify
   # The default node:22-bookworm-slim image has no git; this one does and is already used here.
   image:
-    name: mcr.microsoft.com/playwright:v1.62.1-noble
+    name: mcr.microsoft.com/playwright:v1.66.0-noble
     entrypoint: ['']
   needs: []
   before_script: []
@@ -114,7 +114,7 @@ company-docs-guard:
 
 package-function:
   stage: verify
-  image: mcr.microsoft.com/playwright:v1.65.1-noble
+  image: mcr.microsoft.com/playwright:v1.66.0-noble
   needs: []
   # Same packaging the hand publish used (Node >= 24, production node_modules only); the script
   # falls back to python3's zipfile when the image has no `zip`. The global before_script
@@ -187,7 +187,7 @@ pages:
 sync-github:
   stage: sync
   image:
-    name: mcr.microsoft.com/playwright:v1.65.1-noble
+    name: mcr.microsoft.com/playwright:v1.66.0-noble
     entrypoint: ['']
   before_script: []
   needs:
